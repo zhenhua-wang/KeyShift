@@ -2,6 +2,8 @@
 
 Linux 键盘改键守护进程，用 C 编写，支持 X11、Wayland（GNOME / KDE / wlroots）。
 
+基于 [xremap](https://github.com/xremap/xremap)，用 vibe coding 以 C 重写，并做了优化和精简。
+
 ## 功能
 
 | 功能 | 写法 |
