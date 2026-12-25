@@ -1,0 +1,7 @@
+{
+  "uuid": "keyshift@keyshift.github.io",
+  "name": "KeyShift",
+  "description": "Tells the KeyShift key remapper which application is focused, for application-specific key bindings on GNOME Wayland.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "version": 1
+}

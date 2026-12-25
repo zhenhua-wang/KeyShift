@@ -1,0 +1,7 @@
+# Treat the KeyShift virtual keyboard as an internal keyboard, so that libinput's
+# "disable touchpad while typing" keeps working on laptops whose built-in
+# keyboard is grabbed by keyshift.
+[KeyShift virtual keyboard]
+MatchUdevType=keyboard
+MatchName=KeyShift virtual keyboard
+AttrKeyboardIntegration=internal

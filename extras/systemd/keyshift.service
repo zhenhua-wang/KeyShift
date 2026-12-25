@@ -1,0 +1,13 @@
+[Unit]
+Description=KeyShift key remapper
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@BINDIR@/keyshift
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
