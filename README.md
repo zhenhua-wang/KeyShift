@@ -9,7 +9,8 @@ Linux 键盘改键守护进程，用 C 编写，支持 X11、Wayland（GNOME / K
 | 功能 | 写法 |
 |---|---|
 | 单键改单键 | `capslock = leftctrl` |
-| 长按超过 N 毫秒才生效，单击无动作，按其它键不打断 | `rightctrl = hold(capslock, 300)` |
+| 单独按住满 N 毫秒才生效，单击无动作，按其它键不打断 | `rightctrl = hold(capslock, 500)` |
+| 同上，但单击或和其它键一起按时是另一个键（立即生效） | `rightctrl = hold(capslock, 500, rightctrl)` |
 | 组合键 → 组合键 / 多个按键（精确匹配修饰键） | `C-k = Shift-end, C-x` |
 | 按键序列 | `C-x C-s = C-s` |
 | 一行写多个 | `Super-{w,t,n} = C-{}`、`Super-{1..9} = M-{}` |
@@ -35,7 +36,7 @@ $名单 = 值, ...                 # 可选：命名名单，在过滤条件里�
 [modmap 名称]                   # 单键映射，先于 keymap
 @device = 设备名, ...           # 可选
 @not_device = 设备名, ...
-键 = 键 | hold(键, 毫秒)
+键 = 键 | hold(键, 毫秒[, 键])
 
 [keymap 名称]                   # 按文件顺序，第一个匹配的 section 生效
 @app = 应用, ...                # 可选：X11 的 WM_CLASS / Wayland 的 app_id，精确匹配

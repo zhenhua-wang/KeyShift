@@ -68,8 +68,9 @@ struct binding {
 };
 
 struct mm_entry {
-	uint16_t to, sec;
-	int hold; /* > 0: `to` only once held this many ms; a tap does nothing */
+	uint16_t to, tap, sec;
+	int hold; /* > 0: hold(to, ms, tap): `to` once held alone this long, else `tap` (tapped
+	           * or pressed with another key); without tap a tap does nothing */
 };
 
 struct section { /* just the filters: what keys do is in config.key[] */
@@ -126,9 +127,9 @@ struct engine {
 	uint8_t held[KEY_CNT];                /* physical keys holding each key down */
 	const struct binding *bound[KEY_CNT]; /* binding run on press, NULL = passed through */
 	struct {
-		bool on;
-		uint16_t code, to;
+		const struct mm_entry *m; /* the hold() key still undecided, or NULL */
 		struct device *dev;
+		uint16_t code;
 		uint64_t deadline;
 	} hold;
 };

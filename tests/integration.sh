@@ -35,8 +35,8 @@ step() { for c in "$@"; do echo "$c" >&"${FAKE[1]}"; done; sleep 0.3; }
 setapp() { busctl --user call org.keyshift.Daemon /org/keyshift/Daemon org.keyshift.Daemon SetActiveWindow s "$1"; sleep 0.2; }
 
 setapp firefox
-step +rightctrl "sleep 50" -rightctrl          # tap: nothing
-step +rightctrl "sleep 400" -rightctrl         # held: capslock
+step +rightctrl "sleep 50" -rightctrl          # tap: rightctrl
+step +rightctrl "sleep 600" -rightctrl         # held alone 500ms: capslock
 step +capslock +b -b -capslock                 # C-b -> left
 setapp kitty
 step +capslock +b -b -capslock                 # kitty: C-b unchanged
@@ -45,7 +45,7 @@ sleep 0.3
 kill $KS; wait $KS 2>/dev/null
 
 got=$(awk '$1!="read"&&$1!="grabbed"{printf "%s:%s ", $1, $2}' "$tmp/out")
-want="capslock:1 capslock:0 leftctrl:1 leftctrl:0 left:1 left:0 leftctrl:1 leftctrl:0 leftctrl:1 b:1 b:0 leftctrl:0 "
+want="rightctrl:1 rightctrl:0 capslock:1 capslock:0 leftctrl:1 leftctrl:0 left:1 left:0 leftctrl:1 leftctrl:0 leftctrl:1 b:1 b:0 leftctrl:0 "
 # C-b -> left is 4 output events produced by one input event: they must arrive in one write
 batched=$(awk '/^leftctrl 0$/{s=1;c=0} s{c++} s&&/^read$/{print c; exit}' "$tmp/out")
 cat "$tmp/log"

@@ -128,14 +128,19 @@ int main(void)
 
 	/* ---- modmap */
 	expect("capslock -> leftctrl", "+capslock -capslock", "leftctrl:1 leftctrl:0");
-	expect("rightctrl tap does nothing", "+rightctrl ~100 -rightctrl", "");
-	expect("rightctrl held 300ms -> capslock", "+rightctrl ~350 -rightctrl", "capslock:1 capslock:0");
-	expect("rightctrl: other keys are not interrupted", "+rightctrl +a -a -rightctrl", "a:1 a:0");
-	expect("rightctrl tap under Super: Super isn't left tapped alone", "+leftalt +rightctrl ~100 -rightctrl -leftalt",
-	       "leftmeta:1 leftctrl:1 leftctrl:0 leftmeta:0");
+	expect("rightctrl tap is rightctrl", "+rightctrl ~100 -rightctrl", "rightctrl:1 rightctrl:0");
+	expect("rightctrl held 400ms is still a tap", "+rightctrl ~400 -rightctrl", "rightctrl:1 rightctrl:0");
+	expect("rightctrl held alone 500ms -> capslock", "+rightctrl =rightctrl ~550 -rightctrl", "capslock:1 capslock:0");
+	expect("rightctrl with another key is Ctrl at once", "+rightctrl +t -t -rightctrl",
+	       "rightctrl:1 t:1 t:0 rightctrl:0");
+	expect("rightctrl-b runs the C-b binding", "+rightctrl +b =b -b -rightctrl",
+	       "rightctrl:1 rightctrl:0 left:1 left:0 rightctrl:1 rightctrl:0 left:1 left:0 rightctrl:1 rightctrl:0");
+	expect("rightctrl tap under Super is Super+Ctrl, not a lone Super", "+leftalt +rightctrl ~100 -rightctrl -leftalt",
+	       "leftmeta:1 rightctrl:1 rightctrl:0 leftmeta:0");
 	expect("leftmeta -> leftalt (non-Apple)", "+leftmeta -leftmeta", "leftalt:1 leftalt:0");
 	expect("rightalt untouched on non-Apple", "+rightalt -rightalt", "rightalt:1 rightalt:0");
-	expect("Apple: rightalt held -> capslock", "@apple +rightalt ~350 -rightalt", "capslock:1 capslock:0");
+	expect("Apple: rightalt held alone 500ms -> capslock", "@apple +rightalt ~550 -rightalt", "capslock:1 capslock:0");
+	expect("Apple: rightalt with another key is Ctrl", "+rightalt +t -t -rightalt", "rightctrl:1 t:1 t:0 rightctrl:0");
 	expect("Apple: leftmeta stays leftmeta", "+leftmeta -leftmeta", "leftmeta:1 leftmeta:0");
 	expect("Apple: leftalt stays leftalt", "+leftalt -leftalt @laptop", "leftalt:1 leftalt:0");
 
@@ -249,6 +254,12 @@ int main(void)
 	       "leftmeta:1 leftctrl:1 leftctrl:0 leftmeta:0 esc:1 esc:0 leftmeta:1 leftctrl:1 leftctrl:0 leftmeta:0");
 	expect("a real Super tap still goes through", "+leftmeta -leftmeta", "leftmeta:1 leftmeta:0");
 	config_free(c2);
+	c2 = use("[modmap]\nrightctrl = hold(capslock, 300)\n");
+	expect("hold() without a tap key: a tap does nothing", "+rightctrl ~100 -rightctrl", "");
+	expect("...other keys don't interrupt it", "+rightctrl +a -a ~350 -rightctrl", "a:1 a:0 capslock:1 capslock:0");
+	expect("...and a tap under Super doesn't leave Super tapped alone", "+leftmeta +rightctrl ~100 -rightctrl -leftmeta",
+	       "leftmeta:1 leftctrl:1 leftctrl:0 leftmeta:0");
+	config_free(c2);
 	c2 = use("[keymap]\nM-x = mode(foo)\nSuper-k c = x\n");
 	expect("a binding that types nothing doesn't leave Alt tapped alone", "+leftalt +x -x -leftalt",
 	       "leftalt:1 leftctrl:1 leftctrl:0 leftalt:0");
@@ -292,6 +303,7 @@ int main(void)
 	check("rejects unknown key", rejected("[keymap]\nC-foo = left\n"));
 	check("rejects combo in modmap", rejected("[modmap]\na = C-b\n"));
 	check("rejects hold() without a time", rejected("[modmap]\na = hold(b)\n"));
+	check("rejects hold() with four arguments", rejected("[modmap]\na = hold(b, 100, c, d)\n"));
 	check("rejects unknown action", rejected("[keymap]\nC-a = type(x)\n"));
 	check("rejects entry outside a section", rejected("a = b\n"));
 	check("rejects [prefix] sections", rejected("[prefix C-x]\nh = a\n"));

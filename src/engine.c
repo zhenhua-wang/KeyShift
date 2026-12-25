@@ -4,7 +4,7 @@
  *
  *   physical key --modmap--> logical key --keymap--> virtual keyboard
  *
- * modmap  key -> key, or hold(key, ms)
+ * modmap  key -> key, or hold(key, ms[, tap])
  * keymap  tracks the modifiers held, matches combos exactly against the
  *         [keymap] sections (or a pending key sequence) and runs the actions;
  *         keys without a binding pass through unchanged.
@@ -58,7 +58,7 @@ static void engine_set_mode(struct engine *e, const char *mode)
 
 uint64_t engine_deadline(const struct engine *e)
 {
-	return e->hold.on ? e->hold.deadline : 0;
+	return e->hold.m ? e->hold.deadline : 0;
 }
 
 static bool applies(const struct engine *e, const struct device *d, int sec)
@@ -201,17 +201,18 @@ static const struct mm_entry *find_modmap(const struct engine *e, const struct d
 	return NULL;
 }
 
-static void hold_fire(struct engine *e)
+/* the undecided hold() key goes down as `to` */
+static void hold_fire(struct engine *e, uint16_t to)
 {
-	e->hold.on = false;
-	e->hold.dev->map[e->hold.code] = e->hold.to;
-	logical(e, e->hold.dev, e->hold.to, 1);
+	e->hold.m = NULL;
+	e->hold.dev->map[e->hold.code] = to;
+	logical(e, e->hold.dev, to, 1);
 }
 
 void engine_tick(struct engine *e, uint64_t now)
 {
-	if (e->hold.on && now >= e->hold.deadline)
-		hold_fire(e);
+	if (e->hold.m && now >= e->hold.deadline)
+		hold_fire(e, e->hold.m->to); /* held alone long enough */
 }
 
 void engine_key(struct engine *e, struct device *d, uint16_t code, int value, uint64_t now)
@@ -220,23 +221,28 @@ void engine_key(struct engine *e, struct device *d, uint16_t code, int value, ui
 		return;
 	engine_tick(e, now);
 
-	if (e->hold.on && e->hold.dev == d && e->hold.code == code) {
-		e->hold.on = value != 0; /* let go before the timeout: a tap does nothing */
-		if (!value)
+	const struct mm_entry *h = e->hold.m;
+	if (h && e->hold.dev == d && e->hold.code == code) {
+		if (value) /* autorepeat: still undecided */
+			return;
+		if (!h->tap) { /* let go before the timeout, and a tap does nothing, */
+			e->hold.m = NULL;
 			disarm(e->out); /* not even complete a Super/Alt tap */
-		return;
-	}
-	if (value == 1) {
+			return;
+		}
+		hold_fire(e, h->tap); /* a tap: down here, up below */
+	} else if (value == 1) {
 		if (d->map[code])
 			return; /* already down */
+		if (h && h->tap)
+			hold_fire(e, h->tap); /* pressed with another key: Ctrl for C-c */
 		const struct mm_entry *m = find_modmap(e, d, code);
 		if (m && m->hold) {
-			if (e->hold.on)
-				hold_fire(e);
-			e->hold.on = true;
-			e->hold.code = code;
-			e->hold.to = m->to;
+			if (e->hold.m)
+				hold_fire(e, e->hold.m->to); /* one undecided hold() at a time */
+			e->hold.m = m;
 			e->hold.dev = d;
+			e->hold.code = code;
 			e->hold.deadline = now + (uint64_t)m->hold;
 			return;
 		}

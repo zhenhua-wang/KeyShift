@@ -4,7 +4,7 @@
  *
  *   [global]        key_delay = MS
  *                   $NAME = value, ...    a list, written $NAME in filters
- *   [modmap NAME]   key = key | hold(key, MS)
+ *   [modmap NAME]   key = key | hold(key, MS[, key])
  *   [keymap NAME]   combo [combo ...] = action, ...    ("C-x C-s" is a sequence)
  *
  *   filters         @app, @not_app, @device, @not_device, @mode (keymap only)
@@ -182,7 +182,8 @@ static void parse_modmap(struct parser *p, char *lhs, char *rhs)
 {
 	struct mm_entry m = { .sec = (uint16_t)p->sec };
 	uint16_t from;
-	char *args[2], *arg, *fn = call(rhs, &arg);
+	char *args[3], *arg, *fn = call(rhs, &arg);
+	int n;
 
 	if (!parse_key(p, lhs, &from))
 		return;
@@ -195,10 +196,11 @@ static void parse_modmap(struct parser *p, char *lhs, char *rhs)
 	if (!fn) {
 		if (!parse_key(p, rhs, &m.to))
 			return;
-	} else if (strcmp(fn, "hold") || split(arg, args, LEN(args)) != 2) {
-		error(p, "expected key or hold(key, ms)");
+	} else if (strcmp(fn, "hold") || (n = split(arg, args, LEN(args))) < 2) {
+		error(p, "expected key or hold(key, ms[, key])");
 		return;
-	} else if (!parse_key(p, args[0], &m.to) || !parse_ms(p, args[1], &m.hold)) {
+	} else if (!parse_key(p, args[0], &m.to) || !parse_ms(p, args[1], &m.hold) ||
+		   (n == 3 && !parse_key(p, args[2], &m.tap))) {
 		return;
 	}
 	k->mm = xrealloc(k->mm, sizeof *k->mm * (size_t)(k->nmm + 1));
