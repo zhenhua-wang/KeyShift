@@ -64,7 +64,6 @@ sudo make install          # binary, systemd user service, udev rule, libinput q
 sudo usermod -aG input "$USER"   # needed to read keyboards and create the virtual keyboard; log in again
 mkdir -p ~/.config/keyshift && cp examples/config.conf ~/.config/keyshift/config.conf
 keyshift -C
-pkill xremap               # can't run together with xremap
 systemctl --user enable --now keyshift
 ```
 

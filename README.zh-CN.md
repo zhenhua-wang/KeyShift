@@ -64,7 +64,6 @@ sudo make install          # 二进制、systemd 用户服务、udev 规则、li
 sudo usermod -aG input "$USER"   # 读键盘、建虚拟键盘都要 input 组；重新登录后生效
 mkdir -p ~/.config/keyshift && cp examples/config.conf ~/.config/keyshift/config.conf
 keyshift -C
-pkill xremap               # 不能和 xremap 同时运行
 systemctl --user enable --now keyshift
 ```
 
